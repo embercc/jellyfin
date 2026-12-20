@@ -676,6 +676,32 @@ public sealed partial class BaseItemRepository
                     .Where(e => !e.ItemValues!.AsQueryable().Where(f => f.ItemValue.Type == ItemValueType.Tags).Any(cleanValues));
         }
 
+        if (!string.IsNullOrWhiteSpace(filter.TagExpr))
+        {
+            var groups = TagExpression.Parse(filter.TagExpr);
+            Expression<Func<BaseItemEntity, bool>>? expression = null;
+            foreach (var group in groups)
+            {
+                Expression<Func<BaseItemEntity, bool>>? andExpression = null;
+                foreach (var tag in group)
+                {
+                    var cleanValue = tag.GetCleanValue();
+                    Expression<Func<BaseItemEntity, bool>> tagMatch = e => e.ItemValues!.Any(f => f.ItemValue.Type == ItemValueType.Tags && f.ItemValue.CleanValue == cleanValue);
+                    andExpression = andExpression is null ? tagMatch : andExpression.And(tagMatch);
+                }
+
+                if (andExpression is not null)
+                {
+                    expression = expression is null ? andExpression : expression.Or(andExpression);
+                }
+            }
+
+            if (expression is not null)
+            {
+                baseQuery = baseQuery.Where(expression);
+            }
+        }
+
         if (filter.StudioIds.Length > 0)
         {
             baseQuery = baseQuery.WhereReferencedItem(context, ItemValueType.Studios, filter.StudioIds);

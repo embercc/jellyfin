@@ -54,6 +54,7 @@ namespace MediaBrowser.Controller.Entities
             SourceTypes = [];
             StudioIds = [];
             Tags = [];
+            TagExpr = string.Empty;
             TopParentIds = [];
             TrailerTypes = [];
             VideoTypes = [];
@@ -83,6 +84,7 @@ namespace MediaBrowser.Controller.Entities
             || GenreIds.Count > 0
             || Years.Length > 0
             || Tags.Length > 0
+            || !string.IsNullOrWhiteSpace(TagExpr)
             || ExcludeTags.Length > 0
             || OfficialRatings.Length > 0
             || StudioIds.Length > 0
@@ -294,6 +296,11 @@ namespace MediaBrowser.Controller.Entities
         public int[] Years { get; set; }
 
         public string[] Tags { get; set; }
+
+        /// <summary>
+        /// Gets or sets a tag expression using &amp;&amp; and ||, with &amp;&amp; taking precedence.
+        /// </summary>
+        public string TagExpr { get; set; }
 
         public string[] OfficialRatings { get; set; }
 
